@@ -3,7 +3,6 @@ import json
 
 import torch
 from gguf_reader import GGUFReader
-from sentencepiece import sentencepiece_model_pb2
 
 
 def convert_to_state_dict(checkpoint, save_dir):
@@ -57,6 +56,13 @@ def convert_to_state_dict(checkpoint, save_dir):
                   ensure_ascii=False, indent=2)
     else:
         # sentencepiece
+        try:
+            from sentencepiece import sentencepiece_model_pb2
+        except ImportError as e:
+            raise ImportError(
+                "sentencepiece and protobuf are required to write a SentencePiece tokenizer.model. "
+                "Install them with `pip install sentencepiece protobuf`."
+            ) from e
         vocab = sentencepiece_model_pb2.ModelProto()
         vocab_list = []
         vocab_size = len(result.fields['tokenizer.ggml.token_type'].data)
